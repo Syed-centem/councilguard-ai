@@ -92,21 +92,8 @@ const FALLBACK_SEED: LedgerEntry[] = [
   },
 ];
 
-// Capture pristine seed data once on cold start so reset works even after local mutations
-let initialSeedCache: LedgerEntry[] | null = null;
-
 async function loadInitialSeed(): Promise<LedgerEntry[]> {
-  if (initialSeedCache) return JSON.parse(JSON.stringify(initialSeedCache));
-  try {
-    const raw = await fs.readFile(SEED_LEDGER_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as LedgerEntry[];
-    // Keep only the first 4 seeded records if ledger already grew prior to server restart
-    const seed = parsed.slice(0, 4);
-    initialSeedCache = seed.length >= 4 ? seed : FALLBACK_SEED;
-  } catch {
-    initialSeedCache = FALLBACK_SEED;
-  }
-  return JSON.parse(JSON.stringify(initialSeedCache));
+  return JSON.parse(JSON.stringify(FALLBACK_SEED));
 }
 
 async function writeLedgerFile(entries: LedgerEntry[]): Promise<void> {
@@ -130,11 +117,7 @@ export async function readLedger(): Promise<LedgerEntry[]> {
 
   try {
     const raw = await fs.readFile(SEED_LEDGER_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as LedgerEntry[];
-    if (!initialSeedCache && parsed.length >= 4) {
-      initialSeedCache = JSON.parse(JSON.stringify(parsed.slice(0, 4)));
-    }
-    return parsed;
+    return JSON.parse(raw) as LedgerEntry[];
   } catch {
     return loadInitialSeed();
   }
