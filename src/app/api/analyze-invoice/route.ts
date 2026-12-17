@@ -43,6 +43,15 @@ export async function POST(req: NextRequest) {
 
     const mimeType = inferMimeType(file);
     if (!SUPPORTED_MIME_TYPES.has(mimeType)) {
+      const lowerName = file.name.toLowerCase();
+      if (lowerName.endsWith(".csv") || lowerName.endsWith(".json") || mimeType === "text/csv") {
+        return NextResponse.json(
+          {
+            error: `Unsupported file type (${file.name}). Exported ERP CSV/JSON files are accounting outputs—to test duplicate detection, re-upload the original supplier invoice (PDF, PNG, JPG, or WebP).`,
+          },
+          { status: 400 }
+        );
+      }
       return NextResponse.json(
         {
           error: `Unsupported file type (${file.type || file.name}). Please upload PDF, PNG, JPG, or WebP.`,

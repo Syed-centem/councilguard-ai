@@ -31,6 +31,7 @@ export default function HomePage() {
   const [isApproving, setIsApproving] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [approvedSuccessId, setApprovedSuccessId] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   const [invoicesProcessed, setInvoicesProcessed] = useState(0);
   const [duplicatesBlockedCount, setDuplicatesBlockedCount] = useState(0);
@@ -99,6 +100,7 @@ export default function HomePage() {
       setPreviewUrl(objectUrl);
       setIsAnalyzing(true);
       setErrorMessage(null);
+      setResetNotice(null);
       setApprovedSuccessId(null);
       setActiveTab("workbench");
 
@@ -215,6 +217,7 @@ export default function HomePage() {
   const handleResetLedger = async () => {
     setIsResetting(true);
     setErrorMessage(null);
+    setResetNotice(null);
     try {
       const res = await fetch("/api/ledger/reset", { method: "POST" });
       const payload = await res.json();
@@ -224,6 +227,13 @@ export default function HomePage() {
       const resetEntries = payload.entries as LedgerEntry[];
       setLedger(resetEntries);
       setApprovedSuccessId(null);
+      setCurrentFile(null);
+      setPreviewUrl(null);
+      setExtractedInvoice(null);
+      setInvoicesProcessed(0);
+      setDuplicatesBlockedCount(0);
+      setDollarsSaved(0);
+      setResetNotice("Demo ledger reset to the 4 seeded historical council invoices.");
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(resetEntries));
       } catch {
@@ -288,6 +298,19 @@ export default function HomePage() {
           </div>
         </div>
 
+        {resetNotice && (
+          <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
+            <span>{resetNotice}</span>
+            <button
+              type="button"
+              onClick={() => setResetNotice(null)}
+              className="ml-4 text-[11px] font-semibold text-emerald-700 hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {activeTab === "workbench" ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-5 xl:col-span-5">
@@ -309,6 +332,9 @@ export default function HomePage() {
                   setApprovedSuccessId(null);
                 }}
                 onApproveToLedger={handleApproveToLedger}
+                onRetestDuplicate={
+                  currentFile ? () => void analyzeFile(currentFile) : undefined
+                }
                 isApproving={isApproving}
                 approvedSuccessId={approvedSuccessId}
               />

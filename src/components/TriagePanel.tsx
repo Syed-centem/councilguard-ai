@@ -35,6 +35,7 @@ interface TriagePanelProps {
     approvedBy: string;
     department: string;
   }) => Promise<void>;
+  onRetestDuplicate?: () => void;
   isApproving: boolean;
   approvedSuccessId: string | null;
 }
@@ -63,6 +64,7 @@ export function TriagePanel({
   errorMessage,
   onUpdateInvoice,
   onApproveToLedger,
+  onRetestDuplicate,
   isApproving,
   approvedSuccessId,
 }: TriagePanelProps) {
@@ -714,13 +716,24 @@ export function TriagePanel({
         )}
 
         {approvedSuccessId && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>
-              Recorded to Payment Ledger ({approvedSuccessId}). Future uploads of{" "}
-              <strong className="font-mono">{invoice.invoice_number}</strong>{" "}
-              will now trigger a Critical Duplicate Hold!
-            </span>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                Recorded to Payment Ledger ({approvedSuccessId}). Re-uploading{" "}
+                <strong className="font-mono">{invoice.invoice_number}</strong>{" "}
+                (original PDF/image, not CSV) will now trigger a Critical Duplicate Hold!
+              </span>
+            </div>
+            {onRetestDuplicate && (
+              <button
+                type="button"
+                onClick={onRetestDuplicate}
+                className="rounded-md border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 shadow-2xs transition hover:bg-emerald-100"
+              >
+                Re-Test Original Invoice as Duplicate
+              </button>
+            )}
           </div>
         )}
 
@@ -729,6 +742,7 @@ export function TriagePanel({
             <button
               type="button"
               onClick={handleExportCsv}
+              title="Download flat ERP accounting CSV (output file for finance import)"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs transition hover:bg-slate-100"
             >
               <Download className="h-3.5 w-3.5" />
@@ -737,6 +751,7 @@ export function TriagePanel({
             <button
               type="button"
               onClick={handleExportJson}
+              title="Download full JSON audit payload"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs transition hover:bg-slate-100"
             >
               <FileJson className="h-3.5 w-3.5" />
